@@ -109,29 +109,40 @@ The scripts start from the templates in [`skills/cli-ifying/templates/`](skills/
 ## The example: verify-impl
 
 [`examples/verify-impl`](examples/verify-impl) (Bash) and [`examples/verify-impl.ps1`](examples/verify-impl.ps1)
-(PowerShell) scan a folder for unfinished work: `NotImplementedError` and "not implemented" errors, empty
-function bodies, functions that only log or return a fixed value, TODO/FIXME/XXX/HACK comments, and
-skipped tests.
+(PowerShell) scan Python and JavaScript/TypeScript files in a folder for unfinished work:
+
+- `NotImplementedError` and "not implemented" errors (both)
+- TODO/FIXME/XXX/HACK comments (both)
+- Skipped tests, such as `@pytest.mark.skip`, `.skip(` and `xit(` (both)
+- Empty Python functions whose body is just `pass` (Bash only)
+
+They don't detect functions that only log or return a fixed value, even though their help text says so.
 
 ```bash
 verify-impl [path] [-c|--critical-only] [-o|--output auto|json|text] [-v|--verbose]
 ```
 
-With `--output auto` (the default), it prints the text report to a terminal and JSON to a pipe.
+With `--output auto` (the default), it prints the text report to a terminal and JSON to a pipe. The Bash
+version needs [`jq`](https://jqlang.org) to write JSON when there are findings.
 
 | Exit code | Meaning |
 |---|---|
 | `0` | Nothing found |
 | `1` | TODOs, FIXMEs or skipped tests |
-| `2` | Critical: not-implemented errors or fake implementations |
+| `2` | Critical: not-implemented errors, or (Bash only) empty `pass` functions |
 | `3` | Invalid arguments |
 
-To put it on your PATH:
+To install the Bash version for your user:
 
 ```bash
+mkdir -p ~/.local/bin
 cp cli-ify-plugin/examples/verify-impl ~/.local/bin/
 chmod +x ~/.local/bin/verify-impl
 ```
+
+`~/.local/bin` must be on your `PATH`. Many Linux setups add it once the folder exists, after you open a new
+shell. If `command -v verify-impl` prints nothing, add `export PATH="$HOME/.local/bin:$PATH"` to your
+shell's startup file.
 
 ## Repository layout
 
